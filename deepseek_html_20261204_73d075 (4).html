@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sadness Twins</title>
+  
+  <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/000000/monster-eyes.png">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #050505; color: #e0e0e0;
+      font-family: 'Unbounded', sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 0% 20%, rgba(255,255,255,.12), transparent 40%),
+        radial-gradient(circle at 100% 80%, rgba(255,255,255,.08), transparent 45%),
+        radial-gradient(circle at 50% 50%, transparent 60%, rgba(255,255,255,.02) 100%);
+      pointer-events: none; z-index: -1;
+    }
+
+    /* БАЗОВЫЕ АНИМАЦИИ СТРАНИЦ */
+    @keyframes pageEnter {
+      0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    main > section:not(.hidden) {
+      animation: pageEnter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    /* МЕНЮ */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      display: flex; justify-content: center; align-items: center;
+      gap: 40px; padding: 20px 20px; font-size: 13px;
+      letter-spacing: 3px; text-transform: uppercase;
+      background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.1); z-index: 1000;
+    }
+    nav a { color: #888; text-decoration: none; position: relative; transition: color .3s; cursor: pointer; }
+    nav a::after {
+      content: ""; position: absolute; left: 0; bottom: -6px;
+      width: 0; height: 2px; background: #fff; 
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 0 8px rgba(255,255,255,0.8);
+    }
+    nav a:hover { color: #fff; text-shadow: 0 0 8px rgba(255,255,255,0.5); } 
+    nav a:hover::after { width: 100%; }
+    nav a.active { color: #fff; } nav a.active::after { width: 100%; }
+
+    #navUser { 
+      position: absolute; right: 40px; color: #fff; 
+      letter-spacing: 1px; font-size: 12px; text-transform: none; 
+      text-shadow: 0 0 8px rgba(255,255,255,0.3); cursor: pointer;
+      transition: transform 0.3s;
+    }
+    #navUser:hover { transform: scale(1.05); }
+
+    main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 100px 20px 40px 20px; width: 100%; }
+
+    .hero { text-align: center; min-height: 55vh; display: flex; flex-direction: column; justify-content: center; }
+    .hero h1 {
+      font-size: clamp(2.4rem, 8vw, 6.5rem); font-weight: 900; line-height: 1.05;
+      letter-spacing: -2px; text-transform: uppercase; color: #ffffff;
+      text-shadow: 0 0 30px rgba(255,255,255,.4), 0 0 60px rgba(255,255,255,.1);
+    }
+    .subtitle { margin-top: 24px; color: #888; font-size: clamp(.9rem,2vw,1.05rem); letter-spacing: 2px; }
+
+    .panel {
+      background: rgba(15,15,15,.7); border: 1px solid rgba(255,255,255,.15);
+      border-radius: 18px; padding: 30px; width: 100%; max-width: 600px;
+      backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.02);
+    }
+    .panel h2 { font-size: 1.3rem; margin-bottom: 22px; letter-spacing: 1px; text-transform: uppercase; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.2); }
+    label { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #aaa; margin: 14px 0 6px; }
+    
+    /* ПЛАВНЫЕ ИНПУТЫ */
+    input, textarea, select {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.15); background: rgba(0,0,0,.5);
+      color: #fff; font-family: inherit; font-size: 13px; outline: none;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      appearance: none; -webkit-appearance: none; -moz-appearance: none;
+    }
+    select {
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat; background-position: right 14px center;
+      background-size: 16px; padding-right: 40px; cursor: pointer;
+    }
+    input:focus, textarea:focus, select:focus { 
+      border-color: #fff; box-shadow: 0 0 15px rgba(255,255,255,.2);
+      transform: translateY(-1px);
+    }
+    select option { background-color: #111; color: #fff; padding: 10px; }
+    select option:checked, select option:hover { background-color: #333; color: #fff; }
+    textarea { resize: vertical; min-height: 70px; }
+
+    /* ПЛАВНЫЕ И ПРУЖИНИСТЫЕ КНОПКИ */
+    button {
+      margin-top: 20px; width: 100%; padding: 14px; border: 1px solid rgba(255,255,255,0.3); 
+      cursor: pointer; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; color: #fff;
+      background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3), inset 0 0 10px rgba(255,255,255,0.05);
+    }
+    button:hover { 
+      background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.6);
+      transform: translateY(-3px) scale(1.02); 
+      box-shadow: 0 8px 25px rgba(255,255,255,0.15), inset 0 0 15px rgba(255,255,255,0.1);
+    }
+    button:active {
+      transform: translateY(0) scale(0.98);
+      transition: all 0.1s ease;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5), inset 0 0 10px rgba(255,255,255,0.05);
+    }
+    
+    button.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.3); color: #ccc; box-shadow: none; }
+    button.ghost:hover { background: rgba(255,255,255,0.05); color: #fff; box-shadow: 0 0 15px rgba(255,255,255,0.1); border-color: #fff; }
+    
+    /* Кнопки в админке */
+    button.ban-btn { background: rgba(255, 59, 92, 0.1); border-color: #ff3b5c; color: #ff3b5c; margin-top: 0; padding: 8px 15px; font-size: 11px; width: auto;}
+    button.ban-btn:hover { background: rgba(255, 59, 92, 0.3); box-shadow: 0 0 15px rgba(255, 59, 92, 0.4); }
+    button.unban-btn { background: rgba(0, 255, 213, 0.1); border-color: #00ffd5; color: #00ffd5; margin-top: 0; padding: 8px 15px; font-size: 11px; width: auto;}
+    button.unban-btn:hover { background: rgba(0, 255, 213, 0.3); box-shadow: 0 0 15px rgba(0, 255, 213, 0.4); }
+    button.delete-btn { background: rgba(255, 59, 92, 0.1); border-color: #ff3b5c; color: #ff3b5c; margin-top: 10px; }
+    
+    /* Кнопки ролей */
+    button.promote-btn { background: rgba(0, 150, 255, 0.1); border-color: #0096ff; color: #0096ff; margin-top: 0; padding: 8px 15px; font-size: 11px; width: auto;}
+    button.promote-btn:hover { background: rgba(0, 150, 255, 0.3); box-shadow: 0 0 15px rgba(0, 150, 255, 0.4); }
+    button.demote-btn { background: rgba(255, 150, 0, 0.1); border-color: #ff9600; color: #ff9600; margin-top: 0; padding: 8px 15px; font-size: 11px; width: auto;}
+    button.demote-btn:hover { background: rgba(255, 150, 0, 0.3); box-shadow: 0 0 15px rgba(255, 150, 0, 0.4); }
+
+    .switch { margin-top: 18px; font-size: 12px; color: #888; text-align: center; letter-spacing: 1px; }
+    .switch a { color: #fff; cursor: pointer; text-decoration: underline; text-shadow: 0 0 8px rgba(255,255,255,.3); transition: color 0.3s; }
+    .switch a:hover { color: #00ffd5; }
+    .error { color: #ff3b5c; font-size: 12px; margin-top: 12px; min-height: 16px; letter-spacing: 1px; }
+
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; width: 100%; max-width: 900px; margin-bottom: 28px; align-items: center; }
+    .toolbar input, .toolbar select { flex: 1; min-width: 160px; }
+    
+    .privacy-toggle { display: flex; gap: 10px; margin-top: 6px; }
+    .privacy-toggle label {
+      flex: 1; margin: 0; padding: 12px; text-align: center; cursor: pointer;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.15);
+      border-radius: 10px; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); 
+      text-transform: none; letter-spacing: 1px; font-size: 12px; font-weight: 700; color: #888;
+    }
+    .privacy-toggle label:hover { background: rgba(255,255,255,.1); }
+    .privacy-toggle input[type="radio"] { display: none; }
+    .privacy-toggle input[type="radio"]:checked + label {
+      background: rgba(255,255,255,.15); border-color: #fff; color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.2);
+      transform: scale(1.02);
+    }
+
+    /* АНИМАЦИИ КАРТОЧЕК МОДОВ */
+    @keyframes modCardEnter {
+      0% { opacity: 0; transform: translateY(30px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; width: 100%; max-width: 900px; }
+    
+    .card {
+      background: rgba(15,15,15,.7); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 16px; overflow: hidden; 
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex; flex-direction: column;
+      animation: modCardEnter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.10s; }
+    .card:nth-child(3) { animation-delay: 0.15s; }
+    .card:nth-child(4) { animation-delay: 0.20s; }
+    .card:nth-child(5) { animation-delay: 0.25s; }
+    .card:nth-child(6) { animation-delay: 0.30s; }
+
+    .card:hover { 
+      border-color: rgba(255,255,255,.4); 
+      transform: translateY(-8px) scale(1.02); 
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6), 0 0 20px rgba(255,255,255,0.15); 
+    }
+    
+    .card-img {
+      width: 100%; height: 160px; background: #000; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+    .card:hover .card-img img { transform: scale(1.05); }
+    
+    .card-img .play-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,.5);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity .3s; cursor: pointer;
+    }
+    .card-img:hover .play-overlay { opacity: 1; }
+    .play-overlay svg { width: 48px; height: 48px; fill: #fff; filter: drop-shadow(0 0 15px rgba(255,255,255,.8)); transition: transform 0.3s; }
+    .play-overlay:hover svg { transform: scale(1.1); }
+    
+    .video-badge, .privacy-badge {
+      position: absolute; top: 10px; background: rgba(0,0,0,.8);
+      padding: 4px 8px; border-radius: 6px; font-size: 10px; color: #fff;
+      font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,.4); backdrop-filter: blur(4px); box-shadow: 0 0 10px rgba(255,255,255,0.2);
+    }
+    .video-badge { right: 10px; }
+    .privacy-badge { left: 10px; }
+
+    .card-content { padding: 20px; display: flex; flex-direction: column; flex: 1; }
+    .card .tag {
+      display: inline-block; font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 30px;
+      padding: 3px 10px; margin-bottom: 10px; align-self: flex-start;
+      box-shadow: inset 0 0 8px rgba(255,255,255,0.1);
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 8px; color: #fff; text-shadow: 0 0 8px rgba(255,255,255,.2); }
+    .card p { font-size: 12px; color: #aaa; line-height: 1.5; margin-bottom: 14px; flex: 1; }
+    .card a.download {
+      display: inline-block; text-align: center; padding: 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.05); color: #fff; text-decoration: none;
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,.3); 
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .card a.download:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.7); box-shadow: 0 0 15px rgba(255,255,255,0.3); transform: translateY(-2px); }
+    .card a.download:active { transform: translateY(0) scale(0.98); }
+
+    .empty { color: #666; font-size: 13px; letter-spacing: 2px; text-align: center; padding: 40px; width: 100%; }
+
+    .image-preview { width: 100%; height: 120px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: #000; margin-top: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .image-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* АНИМАЦИИ АДМИНКИ */
+    @keyframes rowEnter {
+      0% { opacity: 0; transform: translateX(-20px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 15px; }
+    .admin-user-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,.05);
+      animation: rowEnter 0.4s ease-out both;
+    }
+    .admin-user-row:last-child { border-bottom: none; }
+    .admin-user-name { font-size: 14px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;}
+    .admin-user-name .badge-senior { font-size: 9px; background: #ffd700; color: #000; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; font-weight: 900; box-shadow: 0 0 10px rgba(255,215,0,0.4); }
+    .admin-user-name .badge-admin { font-size: 9px; background: #ff3b5c; color: #fff; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .admin-user-status { font-size: 11px; color: #888; margin-top: 4px; }
+
+    .hidden { display: none !important; }
+    footer { text-align: center; padding: 24px; color: #555; font-size: 11px; letter-spacing: 2px; }
+
+    /* МОДАЛКА БАНА */
+    .ban-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,.85); backdrop-filter: blur(10px);
+      opacity: 0; pointer-events: none; transition: opacity .4s ease;
+    }
+    .ban-overlay.show { opacity: 1; pointer-events: auto; }
+    .ban-modal {
+      max-width: 440px; width: calc(100% - 40px);
+      background: linear-gradient(160deg, #1a0508 0%, #0a0a0a 100%);
+      border: 1px solid rgba(255,59,92,.5);
+      border-radius: 20px; padding: 38px 30px; text-align: center;
+      box-shadow: 0 0 45px rgba(255,59,92,.35), inset 0 0 30px rgba(255,59,92,.05);
+      transform: scale(.85) translateY(20px); 
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ban-overlay.show .ban-modal { transform: scale(1) translateY(0); }
+    .ban-modal .ban-icon {
+      font-size: 60px; line-height: 1; margin-bottom: 18px;
+      filter: drop-shadow(0 0 18px rgba(255,59,92,.85));
+      animation: banPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes banPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+    .ban-modal h2 { color: #ff3b5c; font-size: 1.35rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; text-shadow: 0 0 18px rgba(255,59,92,.7); }
+    .ban-modal p { color: #ccc; font-size: 13px; line-height: 1.7; letter-spacing: 1px; margin-bottom: 26px; }
+    .ban-modal p strong { color: #fff; }
+    .ban-modal button { margin-top: 0; width: auto; padding: 12px 32px; border-color: rgba(255,59,92,.6); color: #ff3b5c; background: rgba(255,59,92,.08); }
+    .ban-modal button:hover { background: rgba(255,59,92,.25); border-color: #ff3b5c; box-shadow: 0 0 22px rgba(255,59,92,.5); }
+
+    /* WELCOME TOAST */
+    .welcome-toast {
+      position: fixed; top: 90px; right: 24px; z-index: 9500;
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 40px 16px 18px;
+      background: linear-gradient(135deg, rgba(20,20,20,.95), rgba(10,10,10,.95));
+      border: 1px solid rgba(0,255,213,.35);
+      border-radius: 14px; backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.6), 0 0 25px rgba(0,255,213,.15);
+      transform: translateX(calc(100% + 40px)); opacity: 0;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .4s ease;
+      max-width: 340px; position: fixed;
+    }
+    .welcome-toast.show { transform: translateX(0); opacity: 1; }
+    .welcome-toast.admin { border-color: rgba(255,59,92,.45); box-shadow: 0 10px 30px rgba(0,0,0,.6), 0 0 25px rgba(255,59,92,.22); }
+    .welcome-toast .welcome-icon { font-size: 28px; line-height: 1; flex-shrink: 0; filter: drop-shadow(0 0 10px rgba(0,255,213,.7)); }
+    .welcome-toast.admin .welcome-icon { filter: drop-shadow(0 0 10px rgba(255,59,92,.7)); }
+    .welcome-toast .welcome-body { display: flex; flex-direction: column; gap: 3px; }
+    .welcome-toast .welcome-title { font-size: 11px; font-weight: 700; color: #00ffd5; letter-spacing: 2px; text-transform: uppercase; }
+    .welcome-toast.admin .welcome-title { color: #ff3b5c; }
+    .welcome-toast .welcome-name { font-size: 13px; color: #fff; letter-spacing: 1px; }
+    .welcome-toast .welcome-close { position: absolute; top: 6px; right: 8px; background: none; border: none; color: #666; cursor: pointer; font-size: 16px; padding: 0; margin: 0; width: auto; line-height: 1; transition: color .2s, transform .2s; }
+    .welcome-toast .welcome-close:hover { color: #fff; background: none; transform: scale(1.2); box-shadow: none; }
+
+    /* =============================== */
+    /* АНИМАЦИИ SOCIAL */
+    /* =============================== */
+    @keyframes cardEnter {
+      0% { opacity: 0; transform: translateY(30px) scale(0.9); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .social-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; width: 100%; max-width: 1000px; padding: 10px; }
+    .social-card {
+      flex: 0 1 260px; background: rgba(15,15,15,.6); border: 1px solid rgba(255,255,255,.08); border-radius: 24px;
+      padding: 36px 24px; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; position: relative; overflow: hidden; transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: cardEnter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; backdrop-filter: blur(10px);
+    }
+    .social-card:nth-child(1) { animation-delay: 0.05s; }
+    .social-card:nth-child(2) { animation-delay: 0.15s; }
+    .social-card:nth-child(3) { animation-delay: 0.25s; }
+    .social-card:nth-child(4) { animation-delay: 0.35s; }
+    .social-card:nth-child(5) { animation-delay: 0.45s; }
+    .social-card:hover { transform: translateY(-8px) scale(1.02); background: rgba(25,25,25,.8); border-color: rgba(255,255,255,.2); }
+    .social-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 0.4s ease; z-index: -1; }
+    .social-card[data-network="soundcloud"]:hover::before { background: radial-gradient(circle at center, rgba(255,85,0,0.15) 0%, transparent 70%); opacity: 1; }
+    .social-card[data-network="discord"]:hover::before { background: radial-gradient(circle at center, rgba(88,101,242,0.15) 0%, transparent 70%); opacity: 1; }
+    .social-card[data-network="youtube"]:hover::before { background: radial-gradient(circle at center, rgba(255,0,0,0.15) 0%, transparent 70%); opacity: 1; }
+    .social-card[data-network="telegram"]:hover::before { background: radial-gradient(circle at center, rgba(38,165,228,0.15) 0%, transparent 70%); opacity: 1; }
+    .social-card[data-network="buyer"]:hover::before { background: radial-gradient(circle at center, rgba(255,215,0,0.15) 0%, transparent 70%); opacity: 1; }
+    .social-icon { width: 72px; height: 72px; border-radius: 20px; background: rgba(255,255,255,0.03); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; position: relative; transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: inset 0 0 10px rgba(255,255,255,0.05); }
+    .social-icon img { width: 36px; height: 36px; object-fit: contain; }
+    .social-card:hover .social-icon { background: rgba(255,255,255,0.08); transform: scale(1.1) translateY(-4px); box-shadow: inset 0 0 20px rgba(255,255,255,0.1), 0 8px 20px rgba(0,0,0,0.4); }
+    .social-card:hover .social-icon img { animation: floatIcon 2s ease-in-out infinite; }
+    .social-card[data-network="buyer"] .social-icon { background: transparent; width: 96px; height: 96px; border-radius: 28px; padding: 0; overflow: hidden; box-shadow: 0 0 0 2px rgba(255,255,255,0.05); }
+    .social-card[data-network="buyer"] .social-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 28px; }
+    .social-card[data-network="buyer"]:hover .social-icon { transform: scale(1.05) translateY(-4px); box-shadow: 0 0 0 3px rgba(255,215,0,0.4), 0 10px 30px rgba(0,0,0,0.6); }
+    .social-tooltip { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(4px); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; letter-spacing: 1px; opacity: 0; transform: scale(0.9); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); border-radius: 28px; pointer-events: none; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+    .social-card[data-network="buyer"]:hover .social-tooltip { opacity: 1; transform: scale(1); }
+    .social-info { display: flex; flex-direction: column; gap: 8px; transition: transform 0.4s ease; }
+    .social-card:hover .social-info { transform: translateY(-3px); }
+    .social-title { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #888; }
+    .social-card:hover .social-title { color: #ccc; transition: color 0.3s; }
+    .social-desc { font-size: 16px; color: #fff; font-weight: 700; word-break: break-word; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+
+    /* =============================== */
+    /* ОБНОВЛЕННЫЙ МЕДИА-КАНАЛ         */
+    /* =============================== */
+    
+    .media-neon-box {
+      position: relative;
+      width: 100%; 
+      max-width: 95vw;
+      margin-top: 60px; 
+      border-radius: 20px;
+      padding: 1px;
+      background: rgba(0, 255, 213, 0.15);
+      box-shadow: 0 15px 50px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,255,213,0.05);
+      z-index: 1;
+    }
+
+    .discord-wrapper {
+      width: 100%; 
+      background: rgba(10, 10, 10, 0.98);
+      backdrop-filter: blur(20px);
+      border-radius: 19px;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif; 
+      height: 100%;
+    }
+
+    .discord-header {
+      padding: 16px 24px; 
+      background: rgba(255, 255, 255, 0.03); 
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; color: #fff; letter-spacing: 1px;
+    }
+    .discord-header span { color: #00ffd5; font-size: 20px; }
+
+    .discord-feed {
+      display: flex; flex-direction: column;
+      padding: 20px 0;
+      height: 65vh; 
+      max-height: 800px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #333 transparent;
+    }
+    .discord-feed::-webkit-scrollbar { width: 8px; }
+    .discord-feed::-webkit-scrollbar-track { background: transparent; }
+    .discord-feed::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    .discord-feed::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    .discord-msg {
+      display: flex; gap: 16px; padding: 16px 24px;
+      transition: background 0.2s ease;
+      animation: modCardEnter 0.4s ease-out both;
+    }
+    .discord-msg:hover { background: rgba(255,255,255,0.02); }
+
+    .discord-avatar {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: bold; font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+    }
+
+    .discord-content { flex: 1; min-width: 0; }
+    
+    .discord-top {
+      display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;
+    }
+    .discord-author { color: #e0e0e0; font-weight: 600; font-size: 15px; }
+    .discord-author.is-admin { color: #ff3b5c; text-shadow: 0 0 8px rgba(255,59,92,0.3); }
+    .discord-time { color: #666; font-size: 12px; margin-left: 4px; }
+
+    .discord-text {
+      color: #ccc; font-size: 14px; line-height: 1.5;
+      margin-bottom: 12px; word-wrap: break-word;
+    }
+
+    .discord-embed, .discord-file {
+      display: flex; flex-direction: column;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 8px;
+      border-left: 3px solid #00ffd5; 
+      max-width: 100%; 
+      margin-top: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-left-width: 3px;
+      border-left-color: #00ffd5;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .discord-embed:hover, .discord-file:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,255,213,0.1);
+    }
+
+    .discord-embed-content { padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+    .discord-embed-provider, .discord-file-provider { font-size: 11px; color: #888; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+    .discord-embed-title, .discord-file-name { font-size: 15px; color: #fff; font-weight: 600; text-decoration: none; cursor: pointer; transition: color 0.2s; }
+    .discord-embed-title:hover, .discord-file-name:hover { color: #00ffd5; }
+
+    .discord-embed-video {
+      width: 100%; max-width: 560px; 
+      aspect-ratio: 16/9; 
+      background: #000; position: relative; cursor: pointer; overflow: hidden;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .discord-embed-video img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; transition: opacity 0.3s; }
+    .discord-embed-video:hover img { opacity: 1; }
+    
+    .discord-embed-video iframe {
+      width: 100%; height: 100%; border: none; outline: none;
+    }
+    
+    .discord-play-btn {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 64px; height: 64px; border-radius: 50%;
+      background: rgba(0, 255, 213, 0.15); backdrop-filter: blur(5px);
+      border: 1px solid rgba(0, 255, 213, 0.5);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 20px rgba(0,255,213,0.2);
+    }
+    .discord-embed-video:hover .discord-play-btn {
+      transform: translate(-50%, -50%) scale(1.1);
+      background: rgba(0, 255, 213, 0.3);
+      box-shadow: 0 0 30px rgba(0,255,213,0.5);
+    }
+    .discord-play-btn svg { width: 28px; height: 28px; fill: #00ffd5; margin-left: 4px; }
+
+    .discord-file { padding: 16px; gap: 6px; }
+
+    .discord-input-area {
+      background: rgba(0, 0, 0, 0.2); padding: 0 24px 24px;
+      border-top: 1px solid rgba(255,255,255,0.02);
+    }
+    .discord-input-box {
+      background: rgba(0, 0, 0, 0.5); 
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      display: flex; align-items: center; padding: 6px 16px;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+    }
+    .discord-input-box:focus-within {
+      border-color: rgba(0, 255, 213, 0.5);
+      box-shadow: 0 0 15px rgba(0, 255, 213, 0.1);
+    }
+    .discord-input-box input {
+      background: transparent; border: none; color: #fff;
+      flex: 1; padding: 12px 8px; font-size: 15px; box-shadow: none; transform: none;
+    }
+    .discord-input-box input::placeholder { color: #666; }
+    .discord-input-box input:focus { box-shadow: none; transform: none; border: none; outline: none; }
+    
+    .discord-input-box button {
+      margin: 0; padding: 8px; width: auto;
+      background: transparent; border: none; color: #888;
+      cursor: pointer; transition: all 0.3s ease;
+      font-size: 22px; box-shadow: none;
+    }
+    .discord-input-box button:hover {
+      color: #00ffd5; transform: scale(1.1); background: transparent; box-shadow: none;
+    }
+
+    @media (max-width: 768px) {
+      nav { gap: 15px; padding: 15px 10px; font-size: 11px; flex-wrap: wrap; }
+      #navUser { position: static; margin-left: 10px; font-size: 10px; }
+      main { padding-top: 120px; }
+      .admin-header { flex-direction: column; gap: 10px; text-align: center; }
+      .welcome-toast { top: 140px; right: 12px; left: 12px; max-width: none; }
+      .social-card { flex: 0 1 100%; max-width: 320px; }
+      
+      .media-neon-box { width: calc(100% - 20px); margin-top: 30px; border-radius: 16px; }
+      .discord-wrapper { border-radius: 14px; }
+      .discord-feed { height: 60vh; }
+      .discord-embed-video { max-width: 100%; }
+      .discord-input-area { padding: 0 16px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a data-page="home" class="active">Home</a>
+    <a data-page="mods">Mods</a>
+    <a data-page="social">Social</a>
+    <a data-page="media">Media</a>
+    <a data-page="admin" id="navAdmin" class="hidden" style="color: #ff3b5c; text-shadow: 0 0 8px rgba(255,59,92,0.5);">Admin</a>
+    <span id="navUser"></span>
+  </nav>
+
+  <main>
+    <section id="page-home" class="hero">
+      <h1>Sadness<br>Twins</h1>
+      <p class="subtitle">Твоя коллекция модов — в одном месте</p>
+    </section>
+
+    <section id="page-mods" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+      <div style="width:100%; max-width:900px; display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+        <h2 style="letter-spacing:2px; text-transform:uppercase; font-size:1.2rem; color:#fff;">Моды</h2>
+        <button id="btnUploadToggle" class="ghost" style="width:auto; margin:0; padding:10px 18px;">+ Загрузить мод</button>
+      </div>
+
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="Поиск по названию...">
+        <select id="filterCategory">
+          <option value="">All categories</option>
+          <option value="other">Other</option>
+          <option value="sounds">Sounds</option>
+          <option value="redux">Redux</option>
+          <option value="revolvers">Revolvers</option>
+          <option value="weapons">Weapons</option>
+          <option value="private">Private</option>
+        </select>
+        <select id="filterVisibility">
+          <option value="all">Все моды</option>
+          <option value="public">Публичные</option>
+          <option value="private">Мои личные</option>
+        </select>
+      </div>
+
+      <div id="uploadPanel" class="panel hidden" style="margin-bottom:30px;">
+        <h2>Загрузить мод</h2>
+        
+        <label>Название</label>
+        <input id="modTitle" type="text" placeholder="Название мода">
+        
+        <label>Категория</label>
+        <select id="modCategory">
+          <option value="other">Other</option>
+          <option value="sounds">Sounds</option>
+          <option value="redux">Redux</option>
+          <option value="revolvers">Revolvers</option>
+          <option value="weapons">Weapons</option>
+          <option value="private">Private</option>
+        </select>
+
+        <label>Кто увидит этот мод?</label>
+        <div class="privacy-toggle">
+          <input type="radio" name="privacy" id="privacyAll" value="public" checked>
+          <label for="privacyAll">Для всех</label>
+          <input type="radio" name="privacy" id="privacyMe" value="private">
+          <label for="privacyMe">Только для меня</label>
+        </div>
+        
+        <label style="margin-top: 18px;">Описание</label>
+        <textarea id="modDesc" placeholder="Короткое описание"></textarea>
+        
+        <label>Ссылка на Google Drive (файл)</label>
+        <input id="modLink" type="url" placeholder="https://drive.google.com/...">
+        
+        <div style="margin-top: 20px; padding: 15px; border: 1px solid rgba(255,255,255,.15); border-radius: 12px; background: rgba(255,255,255,.02);">
+          <p style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #fff; margin-bottom: 10px;">Обложка мода (необязательно)</p>
+          <label style="margin-top: 0;">Вставить ссылку на фото</label>
+          <input id="modImageUrl" type="url" placeholder="https://.../image.jpg">
+          <label>Или загрузить с компьютера</label>
+          <input id="modImageFile" type="file" accept="image/*" style="padding: 10px; font-size: 11px;">
+          <div class="image-preview" id="imagePreview">
+            <span style="font-size: 11px; color: #55556a;">Превью появится здесь</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; padding: 15px; border: 1px solid rgba(255,255,255,.15); border-radius: 12px; background: rgba(255,255,255,.02);">
+          <p style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #fff; margin-bottom: 10px;">Видео с YouTube (необязательно)</p>
+          <label style="margin-top: 0;">Ссылка на видео</label>
+          <input id="modVideo" type="url" placeholder="https://youtube.com/watch?v=...">
+        </div>
+
+        <div class="error" id="uploadError"></div>
+        <button id="btnPublishMod">Опубликовать</button>
+      </div>
+
+      <div id="modsGrid" class="grid"></div>
+      <div id="modsEmpty" class="empty">Пока нет модов. Загрузи первый!</div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="page-admin" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+      <div class="panel" style="max-width: 800px;">
+        <h2 style="color: #ff3b5c; text-shadow: 0 0 15px rgba(255,59,92,0.5); margin-bottom: 10px;">База Данных</h2>
+        
+        <div class="admin-header">
+          <div style="font-size: 14px; color: #ccc;">Всего аккаунтов: <span id="totalUsers" style="color:#fff; font-weight:bold;">0</span></div>
+          <div style="font-size: 11px; color: #666; text-align: right;">Управление доступом</div>
+        </div>
+        
+        <div id="adminUserList" style="display: flex; flex-direction: column;">
+          <!-- Сюда будут загружаться пользователи -->
+        </div>
+      </div>
+    </section>
+
+    <section id="page-auth" class="hidden" style="width:100%; display:flex; justify-content:center;">
+      <div class="panel" style="max-width: 460px;">
+        <div id="loginView">
+          <h2>Вход</h2>
+          <label>Логин</label>
+          <input id="loginName" type="text" placeholder="Ваш логин">
+          <label>Пароль</label>
+          <input id="loginPass" type="password" placeholder="••••••••">
+          <div class="error" id="loginError"></div>
+          <button id="btnLogin">Войти</button>
+          <div class="switch">Нет аккаунта? <a id="toRegister">Создать</a></div>
+        </div>
+        <div id="registerView" class="hidden">
+          <h2>Регистрация</h2>
+          <label>Придумайте Логин</label>
+          <input id="regName" type="text" placeholder="Логин">
+          <label>Придумайте Пароль</label>
+          <input id="regPass" type="password" placeholder="Минимум 4 символа">
+          <div class="error" id="regError"></div>
+          <button id="btnRegister">Создать аккаунт</button>
+          <div class="switch">Уже есть аккаунт? <a id="toLogin">Войти</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOCIAL SECTION -->
+    <section id="page-social" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+      <div style="width:100%; max-width:1000px; display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; flex-wrap:wrap; gap:12px;">
+        <h2 style="letter-spacing:2px; text-transform:uppercase; font-size:1.2rem; color:#fff;">Соцсети</h2>
+        <button id="btnEditSocial" class="ghost hidden" style="width:auto; margin:0; padding:10px 18px;">✎ Редактировать</button>
+      </div>
+
+      <div id="socialView" class="social-grid"></div>
+      <div id="socialEmpty" class="empty hidden">Ссылки пока не добавлены.</div>
+
+      <div id="socialEditPanel" class="panel hidden" style="max-width:600px; margin-top: 20px;">
+        <h2>Настройка соцсетей</h2>
+        <label>SoundCloud плейлист (URL)</label>
+        <input id="socialSoundcloud" type="url" placeholder="https://soundcloud.com/...">
+        <label>Discord сервер (URL)</label>
+        <input id="socialDiscord" type="url" placeholder="https://discord.gg/...">
+        <label>YouTube канал (URL)</label>
+        <input id="socialYoutube" type="url" placeholder="https://youtube.com/...">
+        <label>Telegram канал (URL)</label>
+        <input id="socialTelegram" type="url" placeholder="https://t.me/...">
+        <label>ЛС Discord (юзернейм для покупки архивов)</label>
+        <input id="socialDiscordBuyer" type="text" placeholder="username или @username">
+        <button id="btnSaveSocial">Сохранить</button>
+        <button id="btnCancelSocial" class="ghost" style="margin-top:10px;">Отмена</button>
+      </div>
+    </section>
+
+    <!-- MEDIA SECTION (DISCORD STYLE NEW) -->
+    <section id="page-media" class="hidden" style="width:100%; display:flex; justify-content:center; padding-top: 10px;">
+      
+      <div class="media-neon-box">
+        <div class="discord-wrapper">
+          
+          <div class="discord-header">
+            <span>#</span> медиа-канал
+          </div>
+          
+          <div class="discord-feed" id="mediaFeed">
+            <!-- Сюда рендерятся сообщения -->
+          </div>
+
+          <div class="discord-input-area">
+            <div class="discord-input-box">
+              <button id="btnMediaPlus" title="Отправить ссылку">+</button>
+              <input type="text" id="mediaInput" placeholder="Вставьте ссылку (YouTube, Google Drive и т.д.)...">
+              <button id="btnMediaSend" title="Отправить">↩</button>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>© 2026 Sadness Twins</footer>
+
+  <!-- WELCOME TOAST -->
+  <div id="welcomeToast" class="welcome-toast">
+    <div class="welcome-icon" id="welcomeIcon">✨</div>
+    <div class="welcome-body">
+      <div class="welcome-title" id="welcomeTitle">Добро пожаловать</div>
+      <div class="welcome-name" id="welcomeName"></div>
+    </div>
+    <button class="welcome-close" id="welcomeClose" aria-label="Закрыть">✕</button>
+  </div>
+
+  <!-- МОДАЛКА БАНА -->
+  <div id="banOverlay" class="ban-overlay">
+    <div class="ban-modal">
+      <div class="ban-icon">🚫</div>
+      <h2>Доступ заблокирован</h2>
+      <p id="banModalText">
+        Вы очень нехороший человек.<br>
+        Администратор заблокировал ваш аккаунт.
+      </p>
+      <button id="banModalClose">Понятно</button>
+    </div>
+  </div>
+
+<script>
+const DB = {
+  users: () => JSON.parse(localStorage.getItem('st_users') || '[]'),
+  saveUsers: u => localStorage.setItem('st_users', JSON.stringify(u)),
+  mods: () => JSON.parse(localStorage.getItem('st_mods') || '[]'),
+  saveMods: m => localStorage.setItem('st_mods', JSON.stringify(m)),
+  session: () => JSON.parse(localStorage.getItem('st_session') || 'null'),
+  saveSession: s => localStorage.setItem('st_session', JSON.stringify(s)),
+  logout: () => localStorage.removeItem('st_session'),
+  social: () => JSON.parse(localStorage.getItem('st_social') || '{}'),
+  saveSocial: s => localStorage.setItem('st_social', JSON.stringify(s)),
+  media: () => JSON.parse(localStorage.getItem('st_media') || '[]'),
+  saveMedia: m => localStorage.setItem('st_media', JSON.stringify(m)),
+};
+const hash = s => btoa(unescape(encodeURIComponent(s)));
+
+// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ РОЛЕЙ
+function getUserRole(username) {
+  const user = DB.users().find(u => u.name === username);
+  return user ? (user.role || 'user') : 'user';
+}
+function isAdmin(role) {
+  return role === 'senior_admin' || role === 'admin';
+}
+function isSeniorAdmin(role) {
+  return role === 'senior_admin';
+}
+
+// ИНИЦИАЛИЗАЦИЯ И МИГРАЦИЯ АДМИНА
+function initAdmin() {
+  let users = DB.users();
+  let changed = false;
+  
+  users.forEach(u => {
+    if (!u.role) {
+      u.role = u.name === 'Gonsalezzz' ? 'senior_admin' : 'user';
+      changed = true;
+    }
+  });
+
+  const adminExists = users.find(u => u.name === 'Gonsalezzz');
+  if (!adminExists) {
+    users.push({ 
+      name: 'Gonsalezzz', pass: hash('123123'), id: Date.now(), 
+      role: 'senior_admin', banned: false, regDate: new Date().toISOString()
+    });
+    changed = true;
+  } else if (adminExists.role !== 'senior_admin') {
+    adminExists.role = 'senior_admin';
+    changed = true;
+  }
+
+  if (changed) DB.saveUsers(users);
+}
+initAdmin();
+
+const pages = ['home','mods','auth','social','media','admin'];
+
+function showPage(name) {
+  if (name === 'admin') {
+    const s = DB.session();
+    if (!s || !isAdmin(getUserRole(s.name))) return showPage('home');
+  }
+
+  pages.forEach(p => {
+    const el = document.getElementById('page-' + p);
+    if (el) el.classList.toggle('hidden', p !== name);
+  });
+  document.querySelectorAll('nav a').forEach(a =>
+    a.classList.toggle('active', a.dataset.page === name));
+  
+  if (name === 'mods') renderMods();
+  if (name === 'admin') renderAdminPanel();
+  if (name === 'social') renderSocial();
+  if (name === 'media') renderMedia();
+}
+
+document.querySelectorAll('nav a[data-page]').forEach(a => {
+  a.addEventListener('click', () => showPage(a.dataset.page));
+});
+
+function renderNavUser() {
+  const s = DB.session();
+  const el = document.getElementById('navUser');
+  const adminBtn = document.getElementById('navAdmin');
+  
+  if (s) {
+    el.innerHTML = `<span id="logoutBtn">👤 ${s.name} · Выйти</span>`;
+    document.getElementById('logoutBtn').onclick = () => {
+      DB.logout(); renderNavUser(); showPage('home');
+    };
+    
+    const role = getUserRole(s.name);
+    if (isAdmin(role)) adminBtn.classList.remove('hidden');
+    else adminBtn.classList.add('hidden');
+  } else {
+    el.innerHTML = `<a data-auth style="cursor:pointer">Вход / Регистрация</a>`;
+    el.querySelector('[data-auth]').onclick = () => showPage('auth');
+    adminBtn.classList.add('hidden');
+  }
+  document.getElementById('btnUploadToggle').classList.remove('hidden');
+}
+
+document.getElementById('toRegister').onclick = () => {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('registerView').classList.remove('hidden');
+};
+document.getElementById('toLogin').onclick = () => {
+  document.getElementById('registerView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+};
+
+document.getElementById('btnRegister').onclick = () => {
+  const name = regName.value.trim();
+  const pass = regPass.value;
+  const err = document.getElementById('regError');
+  err.textContent = '';
+
+  if (!name || !pass) return err.textContent = 'Заполни логин и пароль';
+  if (name.length < 3) return err.textContent = 'Логин минимум 3 символа';
+  if (pass.length < 4) return err.textContent = 'Пароль минимум 4 символа';
+  if (name === 'Gonsalezzz') return err.textContent = 'Этот логин зарезервирован';
+  
+  const users = DB.users();
+  if (users.find(u => u.name.toLowerCase() === name.toLowerCase())) {
+    return err.textContent = 'Этот логин уже занят';
+  }
+
+  users.push({ 
+    name, pass: hash(pass), id: Date.now(), 
+    role: 'user',
+    banned: false, regDate: new Date().toISOString() 
+  });
+  DB.saveUsers(users);
+  DB.saveSession({ name });
+  renderNavUser(); showPage('mods');
+  showWelcome(name, 'user');
+};
+
+document.getElementById('btnLogin').onclick = () => {
+  const name = loginName.value.trim();
+  const pass = loginPass.value;
+  const err = document.getElementById('loginError');
+  err.textContent = '';
+
+  const user = DB.users().find(u => 
+    u.name.toLowerCase() === name.toLowerCase() && u.pass === hash(pass)
+  );
+  
+  if (!user) return err.textContent = 'Неверный логин или пароль';
+
+  if (user.banned) {
+    err.textContent = '';
+    document.getElementById('loginPass').value = '';
+    showBanModal(
+      `Вы очень нехороший человек.<br>` +
+      `Аккаунт <strong>${escapeHtml(user.name)}</strong> заблокирован администратором сайта.`
+    );
+    return;
+  }
+  
+  const userRole = getUserRole(user.name);
+  DB.saveSession({ name: user.name });
+  renderNavUser(); showPage('mods');
+  showWelcome(user.name, userRole);
+};
+
+// ЛОГИКА КАРТИНОК И ВИДЕО
+let currentImageBase64 = '';
+document.getElementById('modImageUrl').addEventListener('input', (e) => {
+  const url = e.target.value.trim();
+  if (url) {
+    document.getElementById('imagePreview').innerHTML = `<img src="${url}" alt="Превью" onerror="this.parentElement.innerHTML='<span style=\\'font-size:11px;color:#ff3b5c;\\'>Ошибка загрузки по ссылке</span>'">`;
+    currentImageBase64 = '';
+  } else {
+    document.getElementById('imagePreview').innerHTML = '<span style="font-size:11px;color:#55556a;">Превью появится здесь</span>';
+  }
+});
+
+document.getElementById('modImageFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (event) => {
+    currentImageBase64 = event.target.result;
+    document.getElementById('imagePreview').innerHTML = `<img src="${currentImageBase64}" alt="Превью">`;
+    document.getElementById('modImageUrl').value = '';
+  };
+  reader.readAsDataURL(file);
+});
+
+function getYouTubeId(url) {
+  if (!url) return null;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  return (match && match[2].length === 11) ? match[2] : null;
+}
+
+const catLabels = { other:'Other', sounds:'Sounds', redux:'Redux', revolvers:'Revolvers', weapons:'Weapons', private:'Private' };
+
+document.getElementById('btnUploadToggle').onclick = () => {
+  const s = DB.session();
+  if (!s) {
+    showPage('auth');
+    document.getElementById('loginError').textContent = 'Войдите, чтобы загрузить мод';
+    return;
+  }
+  const p = document.getElementById('uploadPanel');
+  p.classList.toggle('hidden');
+  if (!p.classList.contains('hidden')) p.scrollIntoView({behavior:'smooth'});
+};
+
+document.getElementById('btnPublishMod').onclick = () => {
+  const s = DB.session();
+  if (!s) {
+    document.getElementById('uploadError').textContent = 'Войдите, чтобы загрузить мод';
+    return;
+  }
+  const title = modTitle.value.trim();
+  const cat = modCategory.value;
+  const desc = modDesc.value.trim();
+  const link = modLink.value.trim();
+  const imageUrl = modImageUrl.value.trim();
+  const videoUrl = modVideo.value.trim();
+  const visibility = document.querySelector('input[name="privacy"]:checked').value;
+  const err = document.getElementById('uploadError');
+  err.textContent = '';
+  
+  if (!title || !link) return err.textContent = 'Нужно название и ссылка на файл';
+  if (!/^https?:\/\//.test(link)) return err.textContent = 'Ссылка на файл должна начинаться с http(s)://';
+
+  const finalImage = currentImageBase64 || imageUrl;
+  const videoId = getYouTubeId(videoUrl);
+
+  const mods = DB.mods();
+  mods.unshift({
+    id: Date.now(), title, category: cat, desc: desc || 'Без описания',
+    link, author: s.name, date: new Date().toISOString(),
+    image: finalImage, videoId: videoId, visibility: visibility
+  });
+  
+  DB.saveMods(mods);
+  
+  modTitle.value = modDesc.value = modLink.value = modImageUrl.value = modVideo.value = '';
+  currentImageBase64 = '';
+  document.getElementById('imagePreview').innerHTML = '<span style="font-size:11px;color:#55556a;">Превью появится здесь</span>';
+  document.getElementById('modImageFile').value = '';
+  document.getElementById('privacyAll').checked = true;
+  
+  document.getElementById('uploadPanel').classList.add('hidden');
+  renderMods();
+};
+
+window.deleteMod = function(id) {
+  if (confirm('Вы уверены, что хотите удалить этот мод навсегда?')) {
+    let mods = DB.mods();
+    mods = mods.filter(m => m.id !== id);
+    DB.saveMods(mods);
+    renderMods();
+  }
+}
+
+function renderMods() {
+  const q = searchInput.value.toLowerCase().trim();
+  const cat = filterCategory.value;
+  const visFilter = document.getElementById('filterVisibility').value;
+  const s = DB.session();
+  const userRole = s ? getUserRole(s.name) : 'user';
+  const userIsAdmin = isAdmin(userRole);
+
+  const list = DB.mods().filter(m => {
+    const matchSearch = !q || m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q);
+    const matchCat = !cat || m.category === cat;
+    let matchVis = false;
+    const isAuthor = s && s.name === m.author;
+    const isPublic = m.visibility === 'public' || !m.visibility;
+
+    if (visFilter === 'all') matchVis = isPublic || isAuthor;
+    else if (visFilter === 'public') matchVis = isPublic;
+    else if (visFilter === 'private') matchVis = isAuthor && !isPublic;
+
+    return matchSearch && matchCat && matchVis;
+  });
+
+  const grid = document.getElementById('modsGrid');
+  const empty = document.getElementById('modsEmpty');
+  grid.innerHTML = '';
+  
+  if (!list.length) { empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+
+  list.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    
+    let mediaHtml = '';
+    const isPrivate = m.visibility === 'private';
+    const privacyBadge = isPrivate ? `<div class="privacy-badge">👁️ Только я</div>` : '';
+
+    if (m.image) {
+      mediaHtml = `<div class="card-img">${privacyBadge}`;
+      if (m.videoId) {
+        mediaHtml += `
+          <img src="${m.image}" alt="${escapeHtml(m.title)}">
+          <div class="video-badge">Video</div>
+          <div class="play-overlay" onclick="window.open('https://youtube.com/watch?v=${m.videoId}', '_blank')">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        `;
+      } else {
+        mediaHtml += `<img src="${m.image}" alt="${escapeHtml(m.title)}">`;
+      }
+      mediaHtml += `</div>`;
+    } 
+    else if (m.videoId) {
+      mediaHtml = `
+        <div class="card-img">${privacyBadge}
+          <img src="https://img.youtube.com/vi/${m.videoId}/mqdefault.jpg" alt="${escapeHtml(m.title)}">
+          <div class="video-badge">Video</div>
+          <div class="play-overlay" onclick="window.open('https://youtube.com/watch?v=${m.videoId}', '_blank')">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+      `;
+    }
+
+    let adminDeleteBtn = userIsAdmin ? `<button class="delete-btn" onclick="deleteMod(${m.id})">Удалить мод</button>` : '';
+
+    card.innerHTML = `
+      ${mediaHtml}
+      <div class="card-content">
+        <span class="tag">${catLabels[m.category] || m.category}</span>
+        <h3>${escapeHtml(m.title)}</h3>
+        <p>${escapeHtml(m.desc)}</p>
+        <p style="font-size:11px;color:#55556a;margin-bottom:10px;">Автор: ${escapeHtml(m.author)}</p>
+        <a class="download" href="${m.link}" target="_blank" rel="noopener">Скачать файл</a>
+        ${adminDeleteBtn}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ПАНЕЛЬ АДМИНИСТРАТОРА
+function renderAdminPanel() {
+  const listEl = document.getElementById('adminUserList');
+  const users = DB.users();
+  const mySession = DB.session();
+  const myRole = mySession ? getUserRole(mySession.name) : 'user';
+
+  document.getElementById('totalUsers').textContent = users.length;
+
+  if (users.length === 0) {
+    listEl.innerHTML = '<div class="empty" style="padding: 20px;">Нет зарегистрированных пользователей.</div>';
+    return;
+  }
+
+  listEl.innerHTML = users.map(u => {
+    const uRole = u.role || 'user';
+    const isSenior = isSeniorAdmin(uRole);
+    const isRegAdmin = uRole === 'admin';
+    
+    const regDate = u.regDate ? new Date(u.regDate).toLocaleDateString('ru-RU') : 'Неизвестно';
+    
+    let roleBadge = '';
+    if (isSenior) roleBadge = '<span class="badge-senior">Senior Admin</span>';
+    else if (isRegAdmin) roleBadge = '<span class="badge-admin">Admin</span>';
+
+    let actionBtns = '';
+
+    if (isSeniorAdmin(myRole) && !isSenior) {
+      if (isRegAdmin) {
+        actionBtns += `<button class="demote-btn" onclick="toggleAdmin('${u.name}')">Снять админа</button> `;
+      } else {
+        actionBtns += `<button class="promote-btn" onclick="toggleAdmin('${u.name}')">Сделать админом</button> `;
+      }
+    }
+
+    if (!isSenior) {
+      const canBan = (myRole === 'senior_admin') || (myRole === 'admin' && !isRegAdmin);
+      
+      if (canBan) {
+        actionBtns += u.banned 
+          ? `<button class="unban-btn" onclick="toggleBan('${u.name}')">Разбанить</button>`
+          : `<button class="ban-btn" onclick="toggleBan('${u.name}')">Забанить</button>`;
+      }
+    }
+
+    return `
+      <div class="admin-user-row">
+        <div>
+          <div class="admin-user-name">
+            ${escapeHtml(u.name)} 
+            ${roleBadge}
+          </div>
+          <div class="admin-user-status">
+            Статус: ${u.banned ? '<span style="color:#ff3b5c;font-weight:bold;">Забанен</span>' : '<span style="color:#00ffd5;">Активен</span>'} • 
+            Регистрация: ${regDate}
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center;">
+          ${actionBtns}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.toggleAdmin = function(username) {
+  let users = DB.users();
+  const userIndex = users.findIndex(u => u.name === username);
+  const mySession = DB.session();
+  
+  if (userIndex !== -1 && username !== 'Gonsalezzz' && isSeniorAdmin(getUserRole(mySession.name))) {
+    users[userIndex].role = (users[userIndex].role === 'admin') ? 'user' : 'admin';
+    DB.saveUsers(users);
+    renderAdminPanel();
+  }
+}
+
+window.toggleBan = function(username) {
+  let users = DB.users();
+  const userIndex = users.findIndex(u => u.name === username);
+  const mySession = DB.session();
+  const myRole = mySession ? getUserRole(mySession.name) : 'user';
+  
+  if (userIndex !== -1) {
+    const targetRole = users[userIndex].role || 'user';
+    
+    if (targetRole === 'senior_admin') return;
+    if (myRole === 'admin' && targetRole === 'admin') return;
+    if (username === mySession.name) return;
+
+    users[userIndex].banned = !users[userIndex].banned;
+    DB.saveUsers(users);
+    renderAdminPanel();
+  }
+}
+
+// SOCIAL
+function renderSocial() {
+  const s = DB.session();
+  const myRole = s ? getUserRole(s.name) : 'user';
+  const isSenior = isSeniorAdmin(myRole);
+  const data = DB.social();
+  
+  const viewEl = document.getElementById('socialView');
+  const emptyEl = document.getElementById('socialEmpty');
+  const btnEdit = document.getElementById('btnEditSocial');
+  const editPanel = document.getElementById('socialEditPanel');
+
+  if (isSenior) {
+    btnEdit.classList.remove('hidden');
+  } else {
+    btnEdit.classList.add('hidden');
+    editPanel.classList.add('hidden');
+  }
+
+  if (!editPanel.classList.contains('hidden')) return;
+
+  const links = [
+    { key: 'soundcloud', title: 'SoundCloud', desc: 'Плейлист', iconUrl: 'https://cdn.simpleicons.org/soundcloud/FF5500', net: 'soundcloud' },
+    { key: 'discord', title: 'Discord', desc: 'Сервер', iconUrl: 'https://cdn.simpleicons.org/discord/5865F2', net: 'discord' },
+    { key: 'youtube', title: 'YouTube', desc: 'Канал', iconUrl: 'https://cdn.simpleicons.org/youtube/FF0000', net: 'youtube' },
+    { key: 'telegram', title: 'Telegram', desc: 'Канал', iconUrl: 'https://cdn.simpleicons.org/telegram/26A5E4', net: 'telegram' },
+    { key: 'discordBuyer', title: 'Покупка архивов', desc: '', iconUrl: 'https://allwebs.ru/image/IMG-4265.Uuqzt7', net: 'buyer', isText: true }
+  ];
+
+  let hasAny = false;
+  viewEl.innerHTML = '';
+
+  links.forEach(link => {
+    const val = data[link.key];
+    if (!val) return;
+
+    hasAny = true;
+    let href = val;
+    if (!link.isText && !/^https?:\/\//.test(href)) {
+      href = 'https://' + href;
+    }
+
+    const card = document.createElement('a');
+    card.className = 'social-card';
+    card.setAttribute('data-network', link.net);
+    
+    if (link.isText) {
+      card.href = 'javascript:void(0)';
+      card.style.cursor = 'default';
+      
+      let tooltipHtml = '';
+      if (link.net === 'buyer') {
+        tooltipHtml = `<div class="social-tooltip">ds: ${escapeHtml(val)}</div>`;
+      }
+      
+      card.innerHTML = `
+        <div class="social-icon">
+          <img src="${link.iconUrl}" alt="${link.title}" onerror="this.onerror=null; this.src='https://cdn.simpleicons.org/discord/5865F2'; this.style.objectFit='contain'; this.style.padding='20px';">
+          ${tooltipHtml}
+        </div>
+        <div class="social-info">
+          <div class="social-title">${link.title}</div>
+          <div class="social-desc">ds: ${escapeHtml(val)}</div>
+        </div>
+      `;
+    } else {
+      card.href = href;
+      card.target = '_blank';
+      card.rel = 'noopener';
+      card.innerHTML = `
+        <div class="social-icon">
+          <img src="${link.iconUrl}" alt="${link.title}">
+        </div>
+        <div class="social-info">
+          <div class="social-title">${link.title}</div>
+          <div class="social-desc">${link.desc}</div>
+        </div>
+      `;
+    }
+    viewEl.appendChild(card);
+  });
+
+  if (!hasAny) emptyEl.classList.remove('hidden');
+  else emptyEl.classList.add('hidden');
+}
+
+document.getElementById('btnEditSocial').onclick = () => {
+  const data = DB.social();
+  document.getElementById('socialSoundcloud').value = data.soundcloud || '';
+  document.getElementById('socialDiscord').value = data.discord || '';
+  document.getElementById('socialYoutube').value = data.youtube || '';
+  document.getElementById('socialTelegram').value = data.telegram || '';
+  document.getElementById('socialDiscordBuyer').value = data.discordBuyer || '';
+
+  document.getElementById('socialView').classList.add('hidden');
+  document.getElementById('socialEmpty').classList.add('hidden');
+  document.getElementById('socialEditPanel').classList.remove('hidden');
+  document.getElementById('btnEditSocial').classList.add('hidden');
+};
+
+document.getElementById('btnCancelSocial').onclick = () => {
+  document.getElementById('socialEditPanel').classList.add('hidden');
+  document.getElementById('socialView').classList.remove('hidden');
+  renderSocial();
+};
+
+document.getElementById('btnSaveSocial').onclick = () => {
+  const data = {
+    soundcloud: document.getElementById('socialSoundcloud').value.trim(),
+    discord: document.getElementById('socialDiscord').value.trim(),
+    youtube: document.getElementById('socialYoutube').value.trim(),
+    telegram: document.getElementById('socialTelegram').value.trim(),
+    discordBuyer: document.getElementById('socialDiscordBuyer').value.trim()
+  };
+  
+  DB.saveSocial(data);
+  
+  document.getElementById('socialEditPanel').classList.add('hidden');
+  document.getElementById('socialView').classList.remove('hidden');
+  renderSocial();
+};
+
+// ==========================================
+// ЛОГИКА МЕДИА (DISCORD STYLE)
+// ==========================================
+
+// Встраивание YouTube с исправлением Error 153
+window.playEmbed = function(container, videoId) {
+  const origin = encodeURIComponent(window.location.origin);
+  container.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&origin=${origin}" 
+    allow="autoplay; encrypted-media; picture-in-picture" 
+    allowfullscreen 
+    referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  container.style.cursor = 'default';
+  container.onclick = null;
+};
+
+function renderMedia() {
+  const feed = document.getElementById('mediaFeed');
+  const posts = DB.media();
+  feed.innerHTML = '';
+
+  if (posts.length === 0) {
+    feed.innerHTML = '<div class="empty" style="padding: 20px;">Здесь пока пусто. Отправьте первую ссылку!</div>';
+    return;
+  }
+
+  posts.forEach((post, index) => {
+    const msg = document.createElement('div');
+    msg.className = 'discord-msg';
+    msg.style.animationDelay = `${index * 0.05}s`;
+
+    const initials = post.author.substring(0, 2).toUpperCase();
+    const isAuthorAdmin = isAdmin(getUserRole(post.author));
+    const timeStr = new Date(post.date).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = new Date(post.date).toLocaleDateString('ru-RU');
+
+    let attachmentHtml = '';
+    const ytId = getYouTubeId(post.link);
+
+    if (ytId) {
+      attachmentHtml = `
+        <div class="discord-embed">
+          <div class="discord-embed-content">
+            <div class="discord-embed-provider">YouTube</div>
+            <a href="${post.link}" target="_blank" class="discord-embed-title">${escapeHtml(post.title || 'Видео на YouTube')}</a>
+          </div>
+          <div class="discord-embed-video" onclick="window.playEmbed(this, '${ytId}')">
+            <img src="https://img.youtube.com/vi/${ytId}/maxresdefault.jpg" alt="YouTube Thumbnail">
+            <div class="discord-play-btn">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </div>
+      `;
+    } 
+    else if (post.link.includes('docs.google.com') || post.link.includes('drive.google.com')) {
+      attachmentHtml = `
+        <div class="discord-file">
+          <div class="discord-file-provider">Google Docs</div>
+          <a href="${post.link}" target="_blank" class="discord-file-name">${escapeHtml(post.title || 'Ссылка на файл')}</a>
+        </div>
+      `;
+    } 
+    else {
+      attachmentHtml = `
+        <div class="discord-embed">
+          <div class="discord-embed-content">
+            <div class="discord-embed-provider">Ссылка</div>
+            <a href="${post.link}" target="_blank" class="discord-embed-title">${escapeHtml(post.title || post.link)}</a>
+          </div>
+        </div>
+      `;
+    }
+
+    const avatarStyle = isAuthorAdmin 
+      ? 'border-color: #ff3b5c; color: #ff3b5c; box-shadow: 0 0 10px rgba(255,59,92,0.2);' 
+      : '';
+
+    msg.innerHTML = `
+      <div class="discord-avatar" style="${avatarStyle}">${initials}</div>
+      <div class="discord-content">
+        <div class="discord-top">
+          <span class="discord-author ${isAuthorAdmin ? 'is-admin' : ''}">${escapeHtml(post.author)}</span>
+          <span class="discord-time" title="${dateStr}">${timeStr}</span>
+        </div>
+        ${post.text ? `<div class="discord-text">${escapeHtml(post.text)}</div>` : ''}
+        ${attachmentHtml}
+      </div>
+    `;
+
+    feed.appendChild(msg);
+  });
+
+  setTimeout(() => { feed.scrollTop = feed.scrollHeight; }, 100);
+}
+
+document.getElementById('btnMediaSend').onclick = sendMedia;
+document.getElementById('mediaInput').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') sendMedia();
+});
+
+document.getElementById('btnMediaPlus').onclick = () => {
+  const url = prompt('Введите ссылку (YouTube, Google Docs и т.д.):');
+  if (url) {
+    document.getElementById('mediaInput').value = url;
+    document.getElementById('mediaInput').focus();
+  }
+};
+
+function sendMedia() {
+  const s = DB.session();
+  if (!s) {
+    showPage('auth');
+    document.getElementById('loginError').textContent = 'Войдите, чтобы отправлять медиа';
+    return;
+  }
+
+  const input = document.getElementById('mediaInput');
+  let val = input.value.trim();
+  if (!val) return;
+
+  const urlMatch = val.match(/https?:\/\/[^\s]+/);
+  let link = urlMatch ? urlMatch[0] : '';
+  
+  if (!link && /^(www\.|[a-zA-Z0-9-]+\.[a-zA-Z]{2,})/.test(val)) {
+    link = 'https://' + val;
+  }
+
+  if (!link) {
+    alert('Пожалуйста, вставьте корректную ссылку.');
+    return;
+  }
+
+  const text = val.replace(link, '').trim();
+
+  const posts = DB.media();
+  posts.push({
+    id: Date.now(),
+    author: s.name,
+    text: text,
+    link: link,
+    title: '', 
+    date: new Date().toISOString()
+  });
+
+  DB.saveMedia(posts);
+  input.value = '';
+  renderMedia();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+searchInput.addEventListener('input', renderMods);
+filterCategory.addEventListener('change', renderMods);
+document.getElementById('filterVisibility').addEventListener('change', renderMods);
+
+// УВЕДОМЛЕНИЕ О БАНЕ
+function showBanModal(text) {
+  const overlay = document.getElementById('banOverlay');
+  const textEl  = document.getElementById('banModalText');
+  if (text) textEl.innerHTML = text;
+  overlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+document.getElementById('banModalClose').addEventListener('click', () => {
+  document.getElementById('banOverlay').classList.remove('show');
+  document.body.style.overflow = '';
+});
+
+(function checkBannedOnLoad() {
+  const s = DB.session();
+  if (!s) return;
+  const user = DB.users().find(u => u.name === s.name);
+  if (user && user.banned) {
+    DB.logout();
+    showBanModal(
+      `Вы очень нехороший человек.<br>` +
+      `Ваш аккаунт <strong>${escapeHtml(user.name)}</strong> был заблокирован администратором.`
+    );
+  }
+})();
+
+// WELCOME TOAST
+let welcomeTimer = null;
+function showWelcome(name, role) {
+  const toast   = document.getElementById('welcomeToast');
+  const icon    = document.getElementById('welcomeIcon');
+  const titleEl = document.getElementById('welcomeTitle');
+  const nameEl  = document.getElementById('welcomeName');
+
+  if (role === 'senior_admin') {
+    icon.textContent    = '💀';
+    titleEl.textContent = 'Добро пожаловать, старший админ';
+    toast.classList.add('admin');
+  } else if (role === 'admin') {
+    icon.textContent    = '🛡️';
+    titleEl.textContent = 'Добро пожаловать, админ';
+    toast.classList.add('admin');
+  } else {
+    icon.textContent    = '✨';
+    titleEl.textContent = 'Добро пожаловать';
+    toast.classList.remove('admin');
+  }
+  nameEl.textContent  = name;
+
+  toast.classList.add('show');
+
+  if (welcomeTimer) clearTimeout(welcomeTimer);
+  welcomeTimer = setTimeout(() => toast.classList.remove('show'), 4500);
+}
+
+document.getElementById('welcomeClose').addEventListener('click', () => {
+  document.getElementById('welcomeToast').classList.remove('show');
+  if (welcomeTimer) clearTimeout(welcomeTimer);
+});
+
+renderNavUser();
+renderMods();
+</script>
+
+</body>
+</html>
